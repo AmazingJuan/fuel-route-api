@@ -7,7 +7,7 @@ services:
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-insecure-docker-compose-demo-key-change-me}
       DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
       # Plain HTTP on localhost; behind a TLS proxy leave these at their secure defaults.
-      DJANGO_SECURE_SSL_REDIRECT: "False"
+      DJANGO_SECURE_SSL_REDIRECT: ${DJANGO_SECURE_SSL_REDIRECT:-False}
       DJANGO_SECURE_HSTS_SECONDS: "0"
       DATABASE_URL: postgres://spotter:spotter@db:5432/spotter
       CACHE_URL: redis://redis:6379/0
