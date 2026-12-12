@@ -241,7 +241,7 @@ docs/                    Postman collection
 ## Quality
 
 ```bash
-uv run pytest --cov            # 144 tests, coverage gate at 90 % (currently 99 %)
+uv run pytest --cov            # 147 tests, coverage gate at 90 % (currently 99 %)
 uv run ruff check . && uv run ruff format --check .
 uv run mypy .                  # strict, with django-stubs and djangorestframework-stubs
 uv run bandit -r fuel_route config -x '*/tests/*'
