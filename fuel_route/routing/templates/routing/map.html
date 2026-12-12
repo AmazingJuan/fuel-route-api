@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if plan %}{{ plan.start.label }} to {{ plan.finish.label }}{% else %}Fuel route{% endif %}</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
+  <style>
+    html, body { margin: 0; height: 100%; font: 14px/1.4 system-ui, sans-serif; color: #1d2433; }
+    #map { position: absolute; inset: 0 360px 0 0; }
+    aside { position: absolute; top: 0; right: 0; bottom: 0; width: 360px; overflow-y: auto;
+            box-sizing: border-box; padding: 16px; background: #f7f8fa; border-left: 1px solid #dde1e7; }
+    h1 { font-size: 16px; margin: 0 0 4px; }
+    .muted { color: #5b6478; }
+    .totals { display: flex; gap: 16px; margin: 12px 0; }
+    .totals strong { display: block; font-size: 20px; }
+    ol { padding-left: 20px; margin: 0; }
+    li { margin-bottom: 10px; }
+    .warning { background: #fff4d6; border: 1px solid #f0d58a; padding: 8px; border-radius: 4px; }
+    .error { margin: 40px auto; max-width: 560px; padding: 16px; border: 1px solid #e8b4b4;
+             background: #fdf0f0; border-radius: 6px; }
+    @media (max-width: 800px) { #map { inset: 0 0 45% 0; } aside { top: 55%; width: 100%; } }
+  </style>
+</head>
+<body>
+{% if error %}
+  <div class="error">
+    <h1>Could not plan this trip</h1>
+    <p>{{ error }}</p>
+    {% if details %}<pre>{{ details }}</pre>{% endif %}
+  </div>
+{% else %}
+  <div id="map" role="region" aria-label="Route map"></div>
+  <aside>
+    <h1>{{ plan.start.label }} &rarr; {{ plan.finish.label }}</h1>
+    <div class="muted">{{ plan.distance_miles }} mi &middot; {{ plan.duration_hours }} h driving</div>
+    <div class="totals">
+      <div><span class="muted">Fuel cost</span><strong>${{ plan.total_cost }}</strong></div>
+      <div><span class="muted">Gallons</span><strong>{{ plan.total_gallons }}</strong></div>
+      <div><span class="muted">Stops</span><strong>{{ plan.fuel_stops|length }}</strong></div>
+    </div>
+    {% for warning in plan.warnings %}<p class="warning">{{ warning }}</p>{% endfor %}
+    <ol>
+      {% for stop in plan.fuel_stops %}
+        <li><strong>{{ stop.name }}</strong><br>
+          <span class="muted">{{ stop.city }}, {{ stop.state }} &middot; mile {{ stop.mile_marker }}</span><br>
+          {{ stop.gallons }} gal &times; ${{ stop.price_per_gallon }} = <strong>${{ stop.cost }}</strong></li>
+      {% empty %}
+        <li>No fuel needed for this trip.</li>
+      {% endfor %}
+    </ol>
+  </aside>
+  {{ geojson|json_script:"plan-geojson" }}
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+  <script>
+    const data = JSON.parse(document.getElementById("plan-geojson").textContent);
+    const map = L.map("map");
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 18,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    }).addTo(map);
+    const colors = { start: "#1a7f37", finish: "#cf222e", fuel_stop: "#0969da" };
+    const layer = L.geoJSON(data, {
+      style: { color: "#0969da", weight: 4, opacity: 0.8 },
+      pointToLayer: (feature, latlng) => L.circleMarker(latlng, {
+        radius: feature.properties.kind === "fuel_stop" ? 7 : 9,
+        color: "#fff", weight: 2, fillOpacity: 1,
+        fillColor: colors[feature.properties.kind],
+      }),
+      onEachFeature: (feature, marker) => {
+        const p = feature.properties;
+        const box = document.createElement("div");
+        if (p.kind === "fuel_stop") {
+          const title = document.createElement("strong");
+          title.textContent = `${p.order}. ${p.name}`;
+          box.append(title, document.createElement("br"),
+            `${p.city}, ${p.state} · mile ${p.mile_marker}`, document.createElement("br"),
+            `${p.gallons} gal × $${p.price_per_gallon} = $${p.cost}`);
+        } else if (p.kind !== "route") {
+          box.textContent = `${p.kind}: ${p.label}`;
+        }
+        if (box.childNodes.length) marker.bindPopup(box);
+      },
+    }).addTo(map);
+    map.fitBounds(layer.getBounds(), { padding: [24, 24] });
+  </script>
+{% endif %}
+</body>
+</html>

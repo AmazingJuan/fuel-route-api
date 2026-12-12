@@ -14,3 +14,4 @@ STORAGES = {
 REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = {"anon": "10000/min"}  # noqa: F405
 ROUTING_PROVIDER["BASE_URL"] = "https://osrm.test"  # noqa: F405
 ROUTING_PROVIDER["MAX_RETRIES"] = 1  # noqa: F405
+MIDDLEWARE = [m for m in MIDDLEWARE if m != "whitenoise.middleware.WhiteNoiseMiddleware"]  # noqa: F405
