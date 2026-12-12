@@ -15,13 +15,13 @@ from django.conf import settings
 from django.core.management.base import BaseCommand, CommandParser
 
 from fuel_route.geocoding import nominatim
-from fuel_route.geocoding.gazetteer import Gazetteer
-from fuel_route.stations.city_geocodes import (
+from fuel_route.geocoding.city_geocodes import (
     CityGeocode,
     city_key,
     read_city_geocodes,
     write_city_geocodes,
 )
+from fuel_route.geocoding.gazetteer import Gazetteer
 from fuel_route.stations.fuel_prices import read_fuel_prices
 from fuel_route.stations.models import GeocodeSource
 

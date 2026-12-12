@@ -14,7 +14,7 @@ from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError, CommandParser
 from django.db import transaction
 
-from fuel_route.stations.city_geocodes import city_key, read_city_geocodes
+from fuel_route.geocoding.city_geocodes import city_key, read_city_geocodes
 from fuel_route.stations.fuel_prices import FuelPriceFileError, read_fuel_prices
 from fuel_route.stations.models import Station
 

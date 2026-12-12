@@ -7,7 +7,7 @@ import respx
 from django.core.management import CommandError, call_command
 
 from fuel_route.geocoding import nominatim
-from fuel_route.stations.city_geocodes import read_city_geocodes
+from fuel_route.geocoding.city_geocodes import read_city_geocodes
 from fuel_route.stations.management.commands import geocode_station_cities
 from fuel_route.stations.models import Station
 
