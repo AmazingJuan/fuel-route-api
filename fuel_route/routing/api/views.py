@@ -120,4 +120,7 @@ class FuelPlanMapView(APIView):
             plan = _plan_from(params.validated_data)
         except APIException as exc:
             return Response({"error": str(exc.detail)}, status=exc.status_code)
-        return Response({"plan": plan, "geojson": plan_to_feature_collection(plan)})
+        response = Response({"plan": plan, "geojson": plan_to_feature_collection(plan)})
+        # OpenStreetMap tiles require a Referer: send the origin only, never the path.
+        response["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        return response

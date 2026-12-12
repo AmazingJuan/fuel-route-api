@@ -147,6 +147,8 @@ def test_map_page_renders_plan(api_client, chicago_la_osrm):
     assert "Chicago, IL &rarr; Los Angeles, CA" in html
     assert 'id="plan-geojson"' in html
     assert "sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" in html
+    # OSM's tile policy requires a Referer; send only the origin, never the query.
+    assert response["Referrer-Policy"] == "strict-origin-when-cross-origin"
 
 
 def test_map_page_shows_errors_as_html(api_client):
