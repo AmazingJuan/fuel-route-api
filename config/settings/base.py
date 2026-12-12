@@ -168,6 +168,8 @@ FUEL_ROUTE = {
     "DEFAULT_CORRIDOR_MILES": env.float("DEFAULT_CORRIDOR_MILES", default=10.0),
     # An empty truck may drive this far to its first station (fuel billed there).
     "START_GRACE_MILES": env.float("START_GRACE_MILES", default=30.0),
+    # Purchases smaller than this are folded into the previous stop (0 = exact optimum).
+    "MIN_STOP_GALLONS": env.float("MIN_STOP_GALLONS", default=5.0),
     "ROUTE_SAMPLE_MILES": env.float("ROUTE_SAMPLE_MILES", default=0.5),
     "PLAN_CACHE_TIMEOUT": env.int("PLAN_CACHE_TIMEOUT", default=60 * 60 * 24),
     "COORDINATE_CACHE_PRECISION": 4,

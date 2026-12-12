@@ -59,6 +59,14 @@ class TestGreedyBasics:
         assert bought(plan) == [(0, 300)]
         assert plan.total_gallons == pytest.approx(30)
 
+    def test_empty_start_picks_the_best_first_station_within_grace(self):
+        plan = plan_fuel_stops(
+            stations((0, 3.4), (15, 3.0), (40, 2.0)), 300, TRUCK, start_grace_miles=30
+        )
+        # Driving 15 mi to the $3.00 station beats buying at $3.40 at the origin.
+        assert bought(plan) == [(1, 40), (2, 260)]
+        assert plan.total_gallons == pytest.approx(30)
+
     def test_empty_start_without_a_nearby_station_raises(self):
         with pytest.raises(NoStationNearStartError):
             plan_fuel_stops(stations((50, 3.0)), 300, TRUCK, start_grace_miles=30)
@@ -94,6 +102,50 @@ class TestGreedyBasics:
             plan_fuel_stops([], 100, TRUCK, initial_fuel_miles=600)
         with pytest.raises(ValueError, match="distance"):
             plan_fuel_stops([], -1, TRUCK)
+
+
+def simulate(plan, distance, range_miles, initial_fuel):
+    """Drive the plan and assert the tank never runs dry or overflows."""
+    fuel, position = initial_fuel, 0.0
+    for purchase in plan.purchases:
+        fuel -= purchase.station.mile - position
+        position = purchase.station.mile
+        fuel += purchase.fuel_miles
+        assert fuel <= range_miles + 1e-6
+        assert fuel >= -1e-6 or (initial_fuel == 0 and purchase is plan.purchases[0])
+    assert fuel - (distance - position) >= -1e-6
+
+
+class TestSmallPurchaseConsolidation:
+    def test_tiny_purchase_moves_to_the_previous_stop(self):
+        route = stations((0, 3.10), (10, 3.09), (12, 3.00))
+        exact = plan_fuel_stops(route, 400, TRUCK, initial_fuel_miles=0)
+        assert [p.station.key for p in exact.purchases] == [0, 1, 2]
+
+        practical = plan_fuel_stops(route, 400, TRUCK, initial_fuel_miles=0, min_purchase_miles=50)
+
+        assert bought(practical) == [(0, 12), (2, 388)]
+        assert practical.total_gallons == pytest.approx(40)
+        assert practical.total_cost - exact.total_cost == pytest.approx(0.2 * (3.10 - 3.09))
+        simulate(practical, 400, 500, 0)
+
+    def test_purchase_moves_forward_when_previous_tank_is_full(self):
+        route = stations((0, 3.0), (100, 3.1), (300, 3.3), (700, 3.0))
+        exact = plan_fuel_stops(route, 1100, TRUCK, initial_fuel_miles=0)
+        assert bought(exact) == [(0, 500), (1, 100), (2, 100), (3, 400)]
+
+        plan = plan_fuel_stops(route, 1100, TRUCK, initial_fuel_miles=0, min_purchase_miles=150)
+
+        # Tank is full after mile 0, so the 100 mi top-up moves to mile 300.
+        assert bought(plan) == [(0, 500), (2, 200), (3, 400)]
+        simulate(plan, 1100, 500, 0)
+
+    def test_purchase_stays_when_it_can_move_nowhere(self):
+        route = stations((0, 3.0), (490, 3.5), (510, 3.2))
+        plan = plan_fuel_stops(route, 1000, TRUCK, initial_fuel_miles=0, min_purchase_miles=50)
+        # Full tank before it, and the next station is out of reach without it.
+        assert bought(plan) == [(0, 500), (1, 10), (2, 490)]
+        simulate(plan, 1000, 500, 0)
 
 
 def lp_optimal_cost(specs, distance, range_miles, initial_fuel):
@@ -150,3 +202,31 @@ def test_greedy_matches_linear_programming_optimum(specs, distance, range_miles,
     fuel_cost = sum(p.fuel_miles * p.station.price for p in plan.purchases)
     assert math.isclose(fuel_cost, expected, rel_tol=1e-7, abs_tol=1e-6)
     assert plan.total_cost == pytest.approx(expected / vehicle.mpg)
+
+
+@settings(max_examples=300, deadline=None)
+@given(
+    specs=station_specs,
+    distance=st.integers(min_value=1, max_value=2000).map(float),
+    initial_ratio=st.floats(min_value=0, max_value=1),
+    min_purchase=st.sampled_from([0.0, 20.0, 50.0, 100.0]),
+)
+def test_consolidated_plans_stay_feasible_and_near_optimal(
+    specs, distance, initial_ratio, min_purchase
+):
+    initial = 500 * initial_ratio
+    try:
+        exact = plan_fuel_stops(stations(*specs), distance, TRUCK, initial_fuel_miles=initial)
+        practical = plan_fuel_stops(
+            stations(*specs),
+            distance,
+            TRUCK,
+            initial_fuel_miles=initial,
+            min_purchase_miles=min_purchase,
+        )
+    except InfeasibleRouteError, NoStationNearStartError:
+        return
+    simulate(practical, distance, 500, initial if initial > 1e-9 else 0.0)
+    assert practical.total_gallons == pytest.approx(exact.total_gallons)
+    assert practical.total_cost >= exact.total_cost - 1e-9
+    assert len(practical.purchases) <= len(exact.purchases)

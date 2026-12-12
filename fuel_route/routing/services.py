@@ -181,6 +181,7 @@ def _compute_plan(
     ]
     offsets = {int(i): float(o) for i, o in zip(hits.indices, hits.offset_miles, strict=True)}
 
+    min_purchase_miles = config["MIN_STOP_GALLONS"] * vehicle.mpg
     warnings: list[str] = []
     try:
         try:
@@ -190,6 +191,7 @@ def _compute_plan(
                 vehicle,
                 initial_fuel_miles=initial_fuel_miles,
                 start_grace_miles=config["START_GRACE_MILES"],
+                min_purchase_miles=min_purchase_miles,
             )
         except NoStationNearStartError:
             warnings.append(
@@ -197,7 +199,13 @@ def _compute_plan(
                 "assumed the vehicle starts with a full tank."
             )
             initial_fuel_miles = vehicle.range_miles
-            plan = plan_fuel_stops(candidates, route.distance_miles, vehicle, initial_fuel_miles)
+            plan = plan_fuel_stops(
+                candidates,
+                route.distance_miles,
+                vehicle,
+                initial_fuel_miles,
+                min_purchase_miles=min_purchase_miles,
+            )
     except InfeasibleRouteError as exc:
         raise RouteNotFeasible(str(exc)) from exc
 
@@ -241,6 +249,7 @@ def plan_fuel_route(
         index.version,
         config["VEHICLE_RANGE_MILES"],
         config["VEHICLE_MPG"],
+        config["MIN_STOP_GALLONS"],
     )
     plan: FuelRoutePlan | None = cache.get(plan_key)
     plan_cached = plan is not None
