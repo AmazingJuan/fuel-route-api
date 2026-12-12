@@ -219,7 +219,7 @@ How a CSV with no coordinates becomes 6,618 geocoded stations. The network step 
 and its output is committed, so neither reviewers nor the app ever repeat it.
 
 ```mermaid
-flowchart LR
+flowchart TB
     csv[/"fuel-prices-for-be-assessment.csv<br/>8,151 rows"/]
     gaz[/"2025_Gaz_place_national.txt<br/>31,970 US places"/]
     nom[("Nominatim<br/>1 req/s")]
@@ -264,7 +264,7 @@ distance is a monotonic function of the great-circle distance, so a Euclidean KD
 answers "within *k* miles" exactly. See [ADR-0003](adr/0003-in-memory-kd-tree-instead-of-postgis.md).
 
 ```mermaid
-flowchart LR
+flowchart TB
     route["OSRM geometry<br/>~23k vertices"] --> resample["resample every 0.5 mi<br/>~4k samples, cumulative miles"]
     resample --> xyz1["to unit vectors"] --> tree["cKDTree over<br/>route samples"]
     stations[("StationIndex.xyz<br/>6,618 × 3")] --> query
@@ -300,7 +300,7 @@ Two practical layers sit on top of the exact algorithm. See
 [ADR-0005](adr/0005-empty-start-and-practical-stops.md).
 
 ```mermaid
-flowchart LR
+flowchart TB
     a["Empty start:<br/>try every station within<br/>START_GRACE_MILES as first fill"] --> b["Greedy plan<br/>per candidate"] --> c["Consolidate purchases<br/>under MIN_STOP_GALLONS<br/>backward or forward"] --> d["Keep the cheapest plan<br/>(then fewest stops)"]
 ```
 
