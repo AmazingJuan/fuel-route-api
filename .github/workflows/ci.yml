@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Lint and format
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+      - name: Types
+        run: uv run mypy .
+      - name: Security (bandit, pip-audit)
+        run: |
+          uv run bandit -q -r fuel_route config -x '*/tests/*'
+          uv export --locked --no-dev --no-hashes --format requirements-txt > /tmp/requirements.txt
+          uv run pip-audit --strict -r /tmp/requirements.txt
+      - name: Deployment checklist
+        env:
+          DJANGO_SECRET_KEY: ci-only-${{ github.run_id }}-not-a-real-secret-value-0123456789
+          DJANGO_ALLOWED_HOSTS: example.com
+        run: uv run python manage.py check --deploy --fail-level WARNING --settings=config.settings.production
+
+  tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: spotter
+          POSTGRES_USER: spotter
+          POSTGRES_PASSWORD: spotter
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U spotter" --health-interval 3s
+          --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgres://spotter:spotter@localhost:5432/spotter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Migrations are up to date
+        run: uv run python manage.py makemigrations --check --dry-run --settings=config.settings.test
+      - name: Tests with coverage (>= 90%)
+        run: uv run pytest --cov --cov-report=term --cov-report=xml
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t fuel-route:ci .
