@@ -1,5 +1,10 @@
 # Fuel Route API
 
+[![CI](https://github.com/AmazingJuan/spotter-fuel-route/actions/workflows/ci.yml/badge.svg)](https://github.com/AmazingJuan/spotter-fuel-route/actions/workflows/ci.yml)
+![Python 3.14](https://img.shields.io/badge/python-3.14-3776ab)
+![Django 6.1](https://img.shields.io/badge/django-6.1-0c4b33)
+![Coverage 99%](https://img.shields.io/badge/coverage-99%25-brightgreen)
+
 A Django REST Framework API that takes a start and a finish inside the USA and returns
 the driving route, the **cheapest places to fuel up** along it, and the **total fuel cost**
 for a truck with a 500-mile range that does 10 miles per gallon.
@@ -11,6 +16,10 @@ for a truck with a 500-mile range that does 10 miles per gallon.
   hundreds of random routes (Hypothesis).
 
 Built with Django 6.1, DRF 3.18, PostgreSQL, Redis, numpy/scipy and OSRM.
+
+**Documentation:** [Architecture and diagrams](docs/architecture.md) ·
+[Decision records (ADRs)](docs/adr/) · [Guide for contributors and AI agents](AGENTS.md) ·
+[Changelog](CHANGELOG.md)
 
 ---
 
@@ -108,6 +117,10 @@ how many routing calls were made and whether the plan came from the cache.
 ---
 
 ## How it works
+
+The diagrams in [`docs/architecture.md`](docs/architecture.md) cover the system context,
+containers, code structure, the request sequence, the data pipeline, the optimizer and
+error mapping. In short:
 
 ```
 "Chicago, IL" ─┐   offline Gazetteer     ┌─ cache hit? ──► plan (≈3 ms)
