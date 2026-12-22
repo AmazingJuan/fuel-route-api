@@ -1,6 +1,6 @@
 # Fuel Route API
 
-[![CI](https://github.com/AmazingJuan/spotter-fuel-route/actions/workflows/ci.yml/badge.svg)](https://github.com/AmazingJuan/spotter-fuel-route/actions/workflows/ci.yml)
+[![CI](https://github.com/AmazingJuan/fuel-route-api/actions/workflows/ci.yml/badge.svg)](https://github.com/AmazingJuan/fuel-route-api/actions/workflows/ci.yml)
 ![Python 3.14](https://img.shields.io/badge/python-3.14-3776ab)
 ![Django 6.1](https://img.shields.io/badge/django-6.1-0c4b33)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -27,7 +27,7 @@ Built with Django 6.1, DRF 3.18, PostgreSQL, Redis, numpy/scipy and OSRM.
 ## Quick start
 
 ```bash
-git clone https://github.com/AmazingJuan/spotter-fuel-route.git && cd spotter-fuel-route
+git clone https://github.com/AmazingJuan/fuel-route-api.git && cd fuel-route-api
 docker compose up --build
 curl -s -X POST localhost:8000/api/v1/routes/fuel-plan/ \
      -H 'Content-Type: application/json' \

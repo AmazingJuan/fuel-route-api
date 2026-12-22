@@ -1,5 +1,5 @@
 [project]
-name = "spotter-fuel-route"
+name = "fuel-route-api"
 version = "0.1.0"
 license = "MIT"
 license-files = ["LICENSE"]

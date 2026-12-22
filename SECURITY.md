@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Please **do not open a public issue**. Report it privately through
-[GitHub security advisories](https://github.com/AmazingJuan/spotter-fuel-route/security/advisories/new)
+[GitHub security advisories](https://github.com/AmazingJuan/fuel-route-api/security/advisories/new)
 with steps to reproduce and the affected commit. You will get an acknowledgement within a few
 days.
 

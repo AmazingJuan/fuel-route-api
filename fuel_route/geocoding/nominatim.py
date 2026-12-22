@@ -14,7 +14,7 @@ import httpx
 logger = logging.getLogger(__name__)
 
 NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
-USER_AGENT = "spotter-fuel-route-assessment/1.0"
+USER_AGENT = "fuel-route-api/1.0"
 
 
 def build_client(timeout: float = 10.0) -> httpx.Client:
