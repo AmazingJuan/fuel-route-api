@@ -40,15 +40,15 @@ jobs:
       postgres:
         image: postgres:17-alpine
         env:
-          POSTGRES_DB: spotter
-          POSTGRES_USER: spotter
-          POSTGRES_PASSWORD: spotter
+          POSTGRES_DB: fuel_route
+          POSTGRES_USER: fuel_route
+          POSTGRES_PASSWORD: fuel_route
         ports: ["5432:5432"]
         options: >-
-          --health-cmd "pg_isready -U spotter" --health-interval 3s
+          --health-cmd "pg_isready -U fuel_route" --health-interval 3s
           --health-timeout 3s --health-retries 20
     env:
-      DATABASE_URL: postgres://spotter:spotter@localhost:5432/spotter
+      DATABASE_URL: postgres://fuel_route:fuel_route@localhost:5432/fuel_route
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6

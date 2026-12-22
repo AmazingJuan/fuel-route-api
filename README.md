@@ -1,8 +1,9 @@
 # Fuel Route API
 
-[![CI](https://github.com/AmazingJuan/spotter-fuel-route/actions/workflows/ci.yml/badge.svg)](https://github.com/AmazingJuan/spotter-fuel-route/actions/workflows/ci.yml)
+[![CI](https://github.com/AmazingJuan/fuel-route-api/actions/workflows/ci.yml/badge.svg)](https://github.com/AmazingJuan/fuel-route-api/actions/workflows/ci.yml)
 ![Python 3.14](https://img.shields.io/badge/python-3.14-3776ab)
 ![Django 6.1](https://img.shields.io/badge/django-6.1-0c4b33)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Coverage 99%](https://img.shields.io/badge/coverage-99%25-brightgreen)
 
 A Django REST Framework API that takes a start and a finish inside the USA and returns
@@ -26,7 +27,7 @@ Built with Django 6.1, DRF 3.18, PostgreSQL, Redis, numpy/scipy and OSRM.
 ## Quick start
 
 ```bash
-git clone https://github.com/AmazingJuan/spotter-fuel-route.git && cd spotter-fuel-route
+git clone https://github.com/AmazingJuan/fuel-route-api.git && cd fuel-route-api
 docker compose up --build
 curl -s -X POST localhost:8000/api/v1/routes/fuel-plan/ \
      -H 'Content-Type: application/json' \
@@ -276,3 +277,18 @@ migrations check and a Docker build.
 - **Payload size.** The route geometry is returned as GeoJSON (~0.25 mi between points). An
   encoded polyline would cut it ~5×. I kept GeoJSON because Postman and any map library read
   it directly.
+
+## Contributing
+
+Issues and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[Code of Conduct](CODE_OF_CONDUCT.md). Report security problems privately, as described in
+[SECURITY.md](SECURITY.md).
+
+## License
+
+The source code is released under the [MIT License](LICENSE) © Juan Avendaño.
+
+**Data is not covered by that license.** `data/gazetteer/` is the US Census Bureau Gazetteer
+(public U.S. government data). `data/raw/fuel-prices-for-be-assessment.csv` is a third-party fuel
+price file that came with the take-home assignment this project answers; its terms are not mine to
+grant. If you reuse the project, replace it with a price source you have the right to use.

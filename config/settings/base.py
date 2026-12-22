@@ -32,7 +32,7 @@ USE_TZ = True
 DATABASES = {
     "default": env.db(
         "DATABASE_URL",
-        default="postgres://spotter:spotter@localhost:5432/spotter",
+        default="postgres://fuel_route:fuel_route@localhost:5432/fuel_route",
     )
 }
 DATABASES["default"]["ATOMIC_REQUESTS"] = False
@@ -184,7 +184,7 @@ ROUTING_PROVIDER = {
     "CONNECT_TIMEOUT": env.float("ROUTING_CONNECT_TIMEOUT", default=3.0),
     "READ_TIMEOUT": env.float("ROUTING_READ_TIMEOUT", default=15.0),
     "MAX_RETRIES": env.int("ROUTING_MAX_RETRIES", default=2),
-    "USER_AGENT": "spotter-fuel-route-assessment/1.0",
+    "USER_AGENT": "fuel-route-api/1.0",
 }
 
 # ------------------------------------------------------------------------------

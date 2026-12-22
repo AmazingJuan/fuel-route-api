@@ -9,7 +9,7 @@ services:
       # Plain HTTP on localhost; behind a TLS proxy leave these at their secure defaults.
       DJANGO_SECURE_SSL_REDIRECT: ${DJANGO_SECURE_SSL_REDIRECT:-False}
       DJANGO_SECURE_HSTS_SECONDS: "0"
-      DATABASE_URL: postgres://spotter:spotter@db:5432/spotter
+      DATABASE_URL: postgres://fuel_route:fuel_route@db:5432/fuel_route
       CACHE_URL: redis://redis:6379/0
       OSRM_BASE_URL: ${OSRM_BASE_URL:-https://router.project-osrm.org}
     depends_on:
@@ -21,15 +21,15 @@ services:
   db:
     image: postgres:17-alpine
     environment:
-      POSTGRES_DB: spotter
-      POSTGRES_USER: spotter
-      POSTGRES_PASSWORD: spotter
+      POSTGRES_DB: fuel_route
+      POSTGRES_USER: fuel_route
+      POSTGRES_PASSWORD: fuel_route
     ports:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U spotter -d spotter"]
+      test: ["CMD-SHELL", "pg_isready -U fuel_route -d fuel_route"]
       interval: 3s
       timeout: 3s
       retries: 20

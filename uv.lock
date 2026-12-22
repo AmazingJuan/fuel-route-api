@@ -1486,7 +1486,7 @@ wheels = [
 ]
 
 [[package]]
-name = "spotter-fuel-route"
+name = "fuel-route-api"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
